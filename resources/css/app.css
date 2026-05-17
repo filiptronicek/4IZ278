@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+
+@theme {
+    --font-sans:
+        "Figtree",
+        ui-sans-serif,
+        system-ui,
+        sans-serif,
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji";
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    body {
+        font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+        background:
+            radial-gradient(circle at top left, rgba(245, 158, 11, 0.12), transparent 28rem),
+            radial-gradient(circle at right center, rgba(15, 23, 42, 0.08), transparent 26rem),
+            linear-gradient(180deg, #f8f3ea 0%, #f4efe6 100%);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        letter-spacing: -0.03em;
+    }
+}
+
+@layer components {
+    .panel {
+        @apply rounded-[2rem] border border-white/70 bg-white/85 shadow-[0_30px_80px_-45px_rgba(15,23,42,0.45)] backdrop-blur;
+    }
+
+    .field {
+        @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-hidden transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100;
+    }
+
+    .textarea {
+        @apply w-full min-h-32 resize-y rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-hidden transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:border-slate-950 hover:text-slate-950;
+    }
+
+    .chip {
+        @apply inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600;
+    }
+
+    .metric {
+        @apply inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900;
+    }
+
+    .stack-grid {
+        @apply grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3;
+    }
+}

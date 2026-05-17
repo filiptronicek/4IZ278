@@ -1,0 +1,43 @@
+tasks:
+    frontend-assets:
+        name: Frontend Assets
+        description: Install npm dependencies and build same-origin frontend assets for Laravel.
+        command: |
+            if [ ! -d node_modules ]; then
+                npm install
+            fi
+
+            rm -f public/hot
+            npm run build
+        triggeredBy:
+            - postDevcontainerStart
+
+services:
+    laravel-server:
+        name: Laravel Server
+        description: Run the Laravel development server on port 8000.
+        commands:
+            start: |
+                gitpod environment port open 8000 --name Laravel --protocol http >/dev/null 2>&1 || true
+                php artisan serve --host=0.0.0.0 --port=8000
+            ready: |
+                curl -sf http://127.0.0.1:8000/up >/dev/null
+        triggeredBy:
+            - manual
+
+    vite:
+        name: Frontend Assets Watch
+        description: Watch and rebuild frontend assets into public/build for same-origin Laravel previews.
+        commands:
+            start: |
+                if [ ! -d node_modules ]; then
+                    npm install
+                fi
+
+                rm -f public/hot
+                npm run build
+                npm run dev
+            ready: |
+                test -f public/build/manifest.json
+        triggeredBy:
+            - manual

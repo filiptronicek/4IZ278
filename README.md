@@ -1,0 +1,49 @@
+# Video Sharing Platform
+
+Laravel 11 + Livewire 3 project for a PHP/database course. The app lets users browse channels, register and sign in with passkeys, upload YouTube-backed videos, rate them, and track deduplicated views from heartbeat events. Styling is built with Tailwind CSS v4.1 and Vite.
+
+## Development
+
+```bash
+composer install
+npm install
+php artisan migrate:fresh --seed
+gitpod automations service start laravel-server
+gitpod automations service start vite
+```
+
+The spec targets MariaDB 10.11+, but local development currently runs cleanly with SQLite while still using the same Laravel models, migrations, and feature tests.
+
+## Progress
+
+Estimated progress against the priority list in `SPEC.md`: about `61%` complete.
+
+Scoring used for that estimate:
+- `Done` = 1.0
+- `Mostly done` = 0.75
+- `Partial` = 0.5
+- `Not started` = 0.0
+
+| Priority | Area | Status | What is already built | What is still missing |
+|---|---|---|---|---|
+| 1 | Database schema + migrations | Mostly done | Core tables for users, channels, memberships, videos, ratings, views, sessions, and WebAuthn credentials exist with relationships, uniqueness rules, and the important indexes/checks. | Exact MariaDB-native `UUID_V7()` defaults from the spec are not in place; UUIDv7 values are generated in Laravel instead. |
+| 2 | Seed data | Done | `DatabaseSeeder` creates realistic users, channels, memberships, videos, ratings, and view heartbeats. | Nothing major. |
+| 3 | Passkey auth | Done | Account creation, passkey registration, passkey login, logout, and a passkey management page are wired into the Laravel session guard. | Account recovery and multi-device polish are still open. |
+| 4 | Channel + video CRUD | Partial | Channel pages, upload permissions, video uploads, drafts, and published watch pages work. | Channel creation, edit/delete flows, and channel management routes are still missing. |
+| 5 | Ratings | Mostly done | Users can create, update, and delete half-star ratings with optional comments through Livewire. | Rating broadcasts for real-time updates are still missing. |
+| 6 | Homepage with IMDB ranking | Done | Homepage query computes weighted ranking, shows vote counts, and paginates published videos. | Nothing major. |
+| 7 | View counting | Mostly done | The YouTube player sends heartbeat requests, the backend stores them, and view counts are deduplicated by `session_id`. | WebSocket push on unique-session updates is not implemented yet. |
+| 8 | Search | Mostly done | Search page exists, with FULLTEXT for MySQL/MariaDB and a fallback query for local SQLite. | No live search component; otherwise the core slice is there. |
+| 9 | WebSocket real-time updates | Not started | None yet. | Reverb/Echo setup, events, broadcasting config, and Livewire/Echo listeners. |
+| 10 | Channel member management | Not started | Channel membership data exists and is displayed. | Owner management UI, add/remove member actions, and role changes. |
+| 11 | Admin panel | Not started | Admin role exists in the schema and seed data. | User, channel, video, and rating admin pages/actions are still missing. |
+
+## Current Focus
+
+The strongest completed slices are the data model, seeding, homepage ranking, upload flow, ratings, search, and heartbeat-based view counting.
+
+The next high-impact gaps are:
+- WebSocket updates
+- channel member management
+- admin tooling
+- broader CRUD around channel management
