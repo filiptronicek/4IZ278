@@ -3,18 +3,14 @@
 @section('title', 'Search')
 
 @section('content')
-    <section class="panel px-6 py-8 sm:px-8">
-        <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Search</p>
-        <h1 class="mt-3 text-4xl font-semibold text-slate-950">
+    <section class="mb-6">
+        <h1 class="text-3xl font-semibold text-slate-950">
             @if ($query !== '')
                 Results for “{{ $query }}”
             @else
-                Search the catalog
+                Search
             @endif
         </h1>
-        <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-            Search checks video titles and descriptions, then falls back to channel names when needed.
-        </p>
     </section>
 
     <section class="mt-10">

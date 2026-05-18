@@ -3,9 +3,9 @@
 @section('title', $video->title)
 
 @section('content')
-    <section class="grid gap-8 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.7fr)]">
+    <section class="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.7fr)]">
         <div class="space-y-6">
-            <div class="panel px-6 py-8 sm:px-8">
+            <div class="panel px-6 py-6">
                 <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ route('channel.show', $video->channel) }}" class="chip">{{ $video->channel->name }}</a>
                     @if (! $video->isPublished())
@@ -14,7 +14,19 @@
                 </div>
 
                 <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <h1 class="text-5xl font-semibold text-slate-950">{{ $video->title }}</h1>
+                    <div>
+                        <h1 class="text-3xl font-semibold text-slate-950">{{ $video->title }}</h1>
+                        <div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-slate-600">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $video->uploader->gravatar_url }}" alt="" class="h-9 w-9 rounded-full border border-slate-200">
+                                <p class="font-medium text-slate-950">{{ $video->uploader->username }}</p>
+                            </div>
+
+                            @if ($video->published_at)
+                                <span>{{ $video->published_at->format('M j, Y') }}</span>
+                            @endif
+                        </div>
+                    </div>
 
                     @if ($canEdit)
                         <div class="flex flex-wrap gap-3">
@@ -23,59 +35,40 @@
                     @endif
                 </div>
 
-                <div class="mt-5 flex flex-wrap items-center gap-4 text-sm text-slate-600">
-                    <div class="flex items-center gap-3">
-                        <img src="{{ $video->uploader->gravatar_url }}" alt="" class="h-10 w-10 rounded-full border border-slate-200">
-                        <div>
-                            <p class="font-semibold text-slate-950">{{ $video->uploader->username }}</p>
-                            <p class="text-xs uppercase tracking-[0.2em] text-slate-500">{{ $video->uploader->role }}</p>
-                        </div>
+                @if ($video->youtube_video_id)
+                    <div class="mt-4">
+                        <a href="{{ $video->youtube_url }}" target="_blank" rel="noreferrer" class="btn-secondary">Open on YouTube</a>
                     </div>
-
-                    @if ($video->published_at)
-                        <span>Published {{ $video->published_at->format('M j, Y') }}</span>
-                    @endif
-                </div>
+                @endif
             </div>
 
             <div class="panel overflow-hidden p-3 sm:p-4">
                 @if ($video->youtube_video_id)
-                    <div class="aspect-video overflow-hidden rounded-[1.75rem] bg-slate-950">
+                    <div class="aspect-video overflow-hidden rounded-lg bg-slate-950">
                         <div id="youtube-player" class="h-full w-full"></div>
                     </div>
                 @else
-                    <div class="rounded-[1.75rem] bg-rose-50 px-6 py-10 text-rose-900">
+                    <div class="rounded-lg bg-rose-50 px-6 py-8 text-sm text-rose-900">
                         This upload does not contain a valid YouTube video ID.
                     </div>
                 @endif
             </div>
 
-            <div class="panel px-6 py-8 sm:px-8">
-                <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Engagement</p>
-                        <h2 class="mt-2 text-3xl font-semibold text-slate-950">Live summary</h2>
-                    </div>
-
-                    @if ($video->youtube_video_id)
-                        <a href="{{ $video->youtube_url }}" target="_blank" rel="noreferrer" class="btn-secondary">Open on YouTube</a>
-                    @endif
-                </div>
-
-                <div class="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+            <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+                <div class="space-y-6">
                     <livewire:view-counter :video="$video" />
-                    <div class="rounded-[1.75rem] border border-slate-200 bg-slate-50 px-5 py-5">
-                        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Description</p>
-                        <p class="mt-4 text-sm leading-7 text-slate-700">
-                            {{ $video->description ?: 'No description provided yet.' }}
+                    <div class="panel px-5 py-5">
+                        <p class="text-sm font-medium text-slate-900">Description</p>
+                        <p class="mt-3 text-sm leading-6 text-slate-700">
+                            {{ $video->description ?: 'No description.' }}
                         </p>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div>
-            <livewire:video-ratings :video="$video" />
+                <div>
+                    <livewire:video-ratings :video="$video" />
+                </div>
+            </div>
         </div>
     </section>
 @endsection

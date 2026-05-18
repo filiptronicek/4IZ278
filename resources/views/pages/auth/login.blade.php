@@ -3,39 +3,18 @@
 @section('title', 'Login')
 
 @section('content')
-    <section class="mx-auto max-w-5xl">
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
-            <div class="panel px-6 py-8 sm:px-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Authentication</p>
-                <h1 class="mt-3 text-4xl font-semibold text-slate-950">Sign in with a passkey.</h1>
-                <p class="mt-5 max-w-2xl text-base leading-7 text-slate-600">
-                    This app uses passwordless WebAuthn authentication. Use a passkey you already registered for this account, then the server creates a normal Laravel session.
-                </p>
+    <section class="mx-auto max-w-md">
+        <div class="panel px-6 py-6">
+            <h1 class="text-3xl font-semibold text-slate-950">Sign in</h1>
+            <p class="mt-2 text-sm text-slate-600">Use your passkey to continue.</p>
 
-                <div id="passkey-login-feedback" class="mt-8 hidden rounded-3xl px-5 py-4 text-sm"></div>
+            <div id="passkey-login-feedback" class="mt-6 hidden rounded-lg px-4 py-3 text-sm"></div>
 
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <button type="button" id="passkey-login-button" class="btn-primary">
-                        Continue with Passkey
-                    </button>
-                    <a href="{{ route('register') }}" class="btn-secondary">Create Account</a>
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                <div class="panel px-5 py-5">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">How it works</p>
-                    <p class="mt-3 text-sm leading-7 text-slate-600">
-                        Your device handles Face ID, Touch ID, Windows Hello, or a hardware key prompt. No password field is stored or checked by the app.
-                    </p>
-                </div>
-
-                <div class="panel px-5 py-5">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Need an account?</p>
-                    <p class="mt-3 text-sm leading-7 text-slate-600">
-                        Create an account with your username and email, then register your first passkey in the same browser session.
-                    </p>
-                </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <button type="button" id="passkey-login-button" class="btn-primary">
+                    Continue
+                </button>
+                <a href="{{ route('register') }}" class="btn-secondary">Create account</a>
             </div>
         </div>
     </section>
@@ -89,7 +68,7 @@
 
                 const resetButton = () => {
                     button.disabled = false;
-                    button.textContent = 'Continue with Passkey';
+                    button.textContent = 'Continue';
                 };
 
                 log('binding login button', {
@@ -107,7 +86,7 @@
                     }
 
                     button.disabled = true;
-                    button.textContent = 'Waiting for Passkey...';
+                    button.textContent = 'Waiting...';
 
                     try {
                         const response = await window.Passkeys.verify();

@@ -46,7 +46,7 @@ class PasskeyAuthTest extends TestCase
         $this->actingAs($user)
             ->get(route('passkeys.manage'))
             ->assertOk()
-            ->assertSee('Register your first passkey.');
+            ->assertSee('Add your first passkey.');
 
         $this->actingAs($user)
             ->getJson(route('passkey.registration-options'))

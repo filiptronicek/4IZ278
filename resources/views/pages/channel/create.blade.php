@@ -3,16 +3,12 @@
 @section('title', 'Create Channel')
 
 @section('content')
-    <section class="mx-auto max-w-4xl">
-        <div class="panel px-6 py-8 sm:px-8">
-            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Channel Setup</p>
-            <h1 class="mt-3 text-4xl font-semibold text-slate-950">Create a new channel</h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-                Channels group related uploads. You become the owner automatically and can invite members later.
-            </p>
+    <section class="mx-auto max-w-3xl">
+        <div class="panel px-6 py-6">
+            <h1 class="text-3xl font-semibold text-slate-950">Create channel</h1>
 
             @if ($errors->any())
-                <div class="mt-6 rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-900">
+                <div class="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
                     <ul class="space-y-2">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -31,8 +27,7 @@
 
                 <div>
                     <label for="slug" class="mb-2 block text-sm font-semibold text-slate-900">Channel slug</label>
-                    <input id="slug" name="slug" type="text" value="{{ old('slug') }}" class="field" maxlength="100" placeholder="Leave blank to derive from the name">
-                    <p class="mt-2 text-sm text-slate-500">Used in the channel URL. Spaces and uppercase letters are normalized automatically.</p>
+                    <input id="slug" name="slug" type="text" value="{{ old('slug') }}" class="field" maxlength="100" placeholder="Optional">
                 </div>
 
                 <div class="flex flex-wrap gap-3">

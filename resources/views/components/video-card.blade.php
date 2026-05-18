@@ -3,18 +3,18 @@
     'showWeighted' => false,
 ])
 
-<article class="panel group overflow-hidden">
-    <a href="{{ route('video.show', $video) }}" class="block overflow-hidden rounded-[1.75rem]">
+<article class="panel overflow-hidden">
+    <a href="{{ route('video.show', $video) }}" class="block overflow-hidden">
         <img
             src="{{ $video->resolved_thumbnail_url }}"
             alt=""
-            class="h-56 w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            class="h-48 w-full object-cover"
         >
     </a>
 
-    <div class="space-y-4 p-5">
-        <div class="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.25em] text-slate-500">
-            <a href="{{ route('channel.show', $video->channel) }}" class="font-semibold text-slate-700 transition hover:text-slate-950">
+    <div class="space-y-3 p-4">
+        <div class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <a href="{{ route('channel.show', $video->channel) }}" class="font-medium text-slate-700 hover:text-slate-950">
                 {{ $video->channel->name }}
             </a>
 
@@ -26,17 +26,11 @@
         </div>
 
         <div class="space-y-2">
-            <h3 class="text-2xl font-semibold text-slate-950">
-                <a href="{{ route('video.show', $video) }}" class="transition hover:text-amber-700">
+            <h3 class="text-lg font-semibold text-slate-950">
+                <a href="{{ route('video.show', $video) }}" class="hover:text-blue-700">
                     {{ $video->title }}
                 </a>
             </h3>
-
-            @if ($video->description)
-                <p class="text-sm leading-6 text-slate-600">
-                    {{ \Illuminate\Support\Str::limit($video->description, 150) }}
-                </p>
-            @endif
         </div>
 
         <div class="flex flex-wrap gap-2">
@@ -53,19 +47,18 @@
             @endisset
 
             @if ($showWeighted && isset($video->weighted_rating))
-                <span class="metric">WR {{ number_format((float) $video->weighted_rating, 2) }}</span>
+                <span class="metric">Score {{ number_format((float) $video->weighted_rating, 2) }}</span>
             @endif
         </div>
 
-        <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+        <div class="flex items-center gap-3 border-t border-slate-200 pt-3">
             <img
                 src="{{ $video->uploader->gravatar_url }}"
                 alt=""
-                class="h-10 w-10 rounded-full border border-slate-200 object-cover"
+                class="h-9 w-9 rounded-full border border-slate-200 object-cover"
             >
             <div>
-                <p class="text-sm font-semibold text-slate-950">{{ $video->uploader->username }}</p>
-                <p class="text-xs uppercase tracking-[0.2em] text-slate-500">{{ $video->uploader->role }}</p>
+                <p class="text-sm font-medium text-slate-950">{{ $video->uploader->username }}</p>
             </div>
         </div>
     </div>

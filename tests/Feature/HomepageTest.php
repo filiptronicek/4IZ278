@@ -18,7 +18,7 @@ class HomepageTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Published videos sorted by weighted score')
+            ->assertSee('Score')
             ->assertSee('Big Buck Bunny');
     }
 }

@@ -3,89 +3,67 @@
 @section('title', 'Passkeys')
 
 @section('content')
-    <section class="mx-auto max-w-6xl">
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
-            <div class="panel px-6 py-8 sm:px-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Passkey Setup</p>
-                <h1 class="mt-3 text-4xl font-semibold text-slate-950">
-                    {{ $passkeys->isEmpty() ? 'Register your first passkey.' : 'Manage your passkeys.' }}
-                </h1>
-                <p class="mt-5 max-w-2xl text-base leading-7 text-slate-600">
-                    {{ $passkeys->isEmpty()
-                        ? 'You are signed in already, but this account still needs at least one passkey before it is safe to close the session.'
-                        : 'Add another passkey if you want a backup device, or keep this page as the place to review what is registered.' }}
-                </p>
-
-                <div id="passkey-registration-feedback" class="mt-8 hidden rounded-3xl px-5 py-4 text-sm"></div>
-
-                <div class="mt-8">
-                    <label for="passkey-name" class="mb-2 block text-sm font-semibold text-slate-950">Device label</label>
-                    <input
-                        id="passkey-name"
-                        type="text"
-                        class="field"
-                        maxlength="255"
-                        placeholder="Work MacBook"
-                    >
+    <section class="mx-auto max-w-3xl space-y-6">
+        <div class="panel px-6 py-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-3xl font-semibold text-slate-950">Passkeys</h1>
+                    <p class="mt-1 text-sm text-slate-600">
+                        {{ $passkeys->isEmpty() ? 'Add your first passkey.' : 'Add or review passkeys.' }}
+                    </p>
                 </div>
-
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <button type="button" id="passkey-register-button" class="btn-primary">
-                        {{ $passkeys->isEmpty() ? 'Create First Passkey' : 'Add Another Passkey' }}
-                    </button>
-
-                    @if ($passkeys->isNotEmpty())
-                        <a href="{{ route('home') }}" class="btn-secondary">Back Home</a>
-                    @endif
-                </div>
+                <span class="chip">{{ $passkeys->count() }} saved</span>
             </div>
 
-            <div class="space-y-4">
-                <div class="panel px-5 py-5">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Registered</p>
-                    <p class="mt-3 text-4xl font-semibold text-slate-950">{{ $passkeys->count() }}</p>
-                    <p class="mt-2 text-sm text-slate-500">
-                        {{ $passkeys->count() === 1 ? '1 passkey on this account' : $passkeys->count().' passkeys on this account' }}
-                    </p>
-                </div>
+            <div id="passkey-registration-feedback" class="mt-6 hidden rounded-lg px-4 py-3 text-sm"></div>
 
-                <div class="panel px-5 py-5">
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Recommended</p>
-                    <p class="mt-3 text-sm leading-7 text-slate-600">
-                        Add a second passkey later from another device so one lost laptop or phone does not block your access.
-                    </p>
-                </div>
+            <div class="mt-6">
+                <label for="passkey-name" class="mb-2 block text-sm font-semibold text-slate-950">Name</label>
+                <input
+                    id="passkey-name"
+                    type="text"
+                    class="field"
+                    maxlength="255"
+                    placeholder="This device"
+                >
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+                <button type="button" id="passkey-register-button" class="btn-primary">
+                    {{ $passkeys->isEmpty() ? 'Create passkey' : 'Add passkey' }}
+                </button>
+
+                @if ($passkeys->isNotEmpty())
+                    <a href="{{ route('home') }}" class="btn-secondary">Back</a>
+                @endif
             </div>
         </div>
 
-        <section class="mt-10">
-            <div class="mb-5">
-                <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Saved Devices</p>
-                <h2 class="mt-2 text-3xl font-semibold text-slate-950">Current passkeys</h2>
-            </div>
+        <section>
+            <h2 class="mb-4 text-lg font-semibold text-slate-950">Saved passkeys</h2>
 
-            <div class="space-y-4">
+            <div class="space-y-3">
                 @forelse ($passkeys as $passkey)
-                    <article class="panel px-5 py-5">
+                    <article class="panel px-5 py-4">
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div>
-                                <p class="text-lg font-semibold text-slate-950">{{ $passkey->name }}</p>
+                                <p class="font-semibold text-slate-950">{{ $passkey->name }}</p>
                                 <p class="mt-1 text-sm text-slate-600">
-                                    {{ $passkey->authenticator ?: 'Authenticator model not reported by this device.' }}
+                                    {{ $passkey->authenticator ?: 'Unknown device' }}
                                 </p>
                             </div>
 
                             <div class="text-right text-sm text-slate-500">
-                                <p>Added {{ $passkey->created_at?->format('M j, Y') }}</p>
+                                <p>{{ $passkey->created_at?->format('M j, Y') }}</p>
                                 <p class="mt-1">
-                                    {{ $passkey->last_used_at ? 'Last used '.$passkey->last_used_at->diffForHumans() : 'Not used for sign-in yet' }}
+                                    {{ $passkey->last_used_at ? 'Used '.$passkey->last_used_at->diffForHumans() : 'Not used yet' }}
                                 </p>
                             </div>
                         </div>
                     </article>
                 @empty
-                    <div class="panel px-6 py-10 text-center text-slate-600">
-                        No passkeys registered yet.
+                    <div class="panel px-6 py-8 text-center text-sm text-slate-600">
+                        No passkeys yet.
                     </div>
                 @endforelse
             </div>
@@ -171,14 +149,14 @@
                     log('registration button clicked', { name });
 
                     if (!name) {
-                        setFeedback('Give this passkey a label so you can recognize it later.');
+                        setFeedback('Enter a name.');
                         log('registration blocked: empty name');
 
                         return;
                     }
 
                     button.disabled = true;
-                    button.textContent = hasExistingPasskeys ? 'Adding Passkey...' : 'Creating Passkey...';
+                    button.textContent = hasExistingPasskeys ? 'Adding...' : 'Creating...';
 
                     try {
                         const response = await window.Passkeys.register({ name });
@@ -193,7 +171,7 @@
                         logError('passkey registration failed', error);
                         setFeedback(error?.message || 'Unable to register this passkey.');
                         button.disabled = false;
-                        button.textContent = hasExistingPasskeys ? 'Add Another Passkey' : 'Create First Passkey';
+                        button.textContent = hasExistingPasskeys ? 'Add passkey' : 'Create passkey';
                     }
                 });
             };
