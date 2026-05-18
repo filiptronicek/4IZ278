@@ -83,6 +83,19 @@ class User extends Authenticatable implements PasskeyUser
             ->exists();
     }
 
+    public function canEditVideo(Video $video): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        if ((string) $this->getKey() === (string) $video->user_id) {
+            return true;
+        }
+
+        return $this->canManageChannel($video->channel);
+    }
+
     protected function gravatarUrl(): Attribute
     {
         return Attribute::get(

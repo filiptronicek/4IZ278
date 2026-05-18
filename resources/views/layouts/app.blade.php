@@ -41,6 +41,7 @@
 
                             @auth
                                 <span class="chip">{{ auth()->user()->username }}</span>
+                                <a href="{{ route('channel.create') }}" class="btn-secondary px-4 py-2">New Channel</a>
                                 <a
                                     href="{{ route('passkeys.manage') }}"
                                     class="{{ auth()->user()->hasPasskeysEnabled() ? 'btn-secondary' : 'btn-primary' }} px-4 py-2"

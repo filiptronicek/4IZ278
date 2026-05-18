@@ -13,7 +13,15 @@
                     @endif
                 </div>
 
-                <h1 class="mt-4 text-5xl font-semibold text-slate-950">{{ $video->title }}</h1>
+                <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <h1 class="text-5xl font-semibold text-slate-950">{{ $video->title }}</h1>
+
+                    @if ($canEdit)
+                        <div class="flex flex-wrap gap-3">
+                            <a href="{{ route('video.edit', $video) }}" class="btn-secondary">Edit Video</a>
+                        </div>
+                    @endif
+                </div>
 
                 <div class="mt-5 flex flex-wrap items-center gap-4 text-sm text-slate-600">
                     <div class="flex items-center gap-3">

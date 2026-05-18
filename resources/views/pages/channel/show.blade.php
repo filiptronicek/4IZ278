@@ -29,12 +29,25 @@
 
             @if ($canUpload)
                 <div class="panel px-5 py-5">
-                    <p class="text-sm leading-6 text-slate-600">You can upload to this channel.</p>
+                    <p class="text-sm leading-6 text-slate-600">
+                        {{ $canManage
+                            ? 'You can manage this channel and moderate its uploads.'
+                            : 'You can upload to this channel and manage your own videos.' }}
+                    </p>
                     <div class="mt-4 flex flex-wrap gap-3">
                         <a href="{{ route('channel.upload', $channel) }}" class="btn-primary">Upload Video</a>
                         @if ($canManage)
+                            <a href="{{ route('channel.edit', $channel) }}" class="btn-secondary">Edit Channel</a>
                             <span class="chip">Owner access</span>
                         @endif
+                    </div>
+                </div>
+            @elseif ($canManage)
+                <div class="panel px-5 py-5">
+                    <p class="text-sm leading-6 text-slate-600">You can manage this channel.</p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <a href="{{ route('channel.edit', $channel) }}" class="btn-secondary">Edit Channel</a>
+                        <span class="chip">Owner access</span>
                     </div>
                 </div>
             @endif

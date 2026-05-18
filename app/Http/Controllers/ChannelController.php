@@ -3,14 +3,36 @@
 namespace App\Http\Controllers;
 
 use App\Models\Channel;
-use App\Models\Video;
-use App\Support\Youtube;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ChannelController extends Controller
 {
+    public function create(): View
+    {
+        return view('pages.channel.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $channel = Channel::query()->create(
+            $this->validateChannelPayload($request)
+        );
+
+        $channel->members()->attach($request->user()->id, [
+            'id' => (string) Str::uuid7(),
+            'role' => 'owner',
+            'created_at' => now(),
+        ]);
+
+        return redirect()
+            ->route('channel.show', $channel)
+            ->with('status', 'Channel created. You are now the owner.');
+    }
+
     public function show(Channel $channel): View
     {
         $canUpload = auth()->check() && auth()->user()->canUploadTo($channel);
@@ -31,54 +53,76 @@ class ChannelController extends Controller
         ]);
     }
 
-    public function upload(Channel $channel): View
+    public function edit(Channel $channel): View
     {
-        $this->ensureCanUpload($channel);
+        $this->ensureCanManage($channel);
 
-        return view('pages.channel.upload', [
-            'channel' => $channel,
+        return view('pages.channel.edit', [
+            'channel' => $channel->load('members'),
         ]);
     }
 
-    public function store(Request $request, Channel $channel): RedirectResponse
+    public function update(Request $request, Channel $channel): RedirectResponse
     {
-        $this->ensureCanUpload($channel);
+        $this->ensureCanManage($channel);
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'youtube_url' => [
-                'required',
-                'url',
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    if (! Youtube::isValidUrl((string) $value)) {
-                        $fail('Enter a valid YouTube watch, short, or share URL.');
-                    }
-                },
-            ],
-            'thumbnail_url' => ['nullable', 'url', 'max:2048'],
-            'publish_now' => ['nullable', 'boolean'],
-        ]);
-
-        $youtubeId = Youtube::extractVideoId($validated['youtube_url']);
-
-        $video = Video::query()->create([
-            'channel_id' => $channel->id,
-            'user_id' => $request->user()->id,
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'youtube_url' => $validated['youtube_url'],
-            'thumbnail_url' => ($validated['thumbnail_url'] ?? null) ?: ($youtubeId ? Youtube::thumbnailUrl($youtubeId) : null),
-            'published_at' => $request->boolean('publish_now') ? now() : null,
-        ]);
+        $channel->update(
+            $this->validateChannelPayload($request, $channel)
+        );
 
         return redirect()
-            ->route('video.show', $video)
-            ->with('status', $video->isPublished() ? 'Video published.' : 'Draft saved.');
+            ->route('channel.show', $channel)
+            ->with('status', 'Channel updated.');
     }
 
-    private function ensureCanUpload(Channel $channel): void
+    public function destroy(Channel $channel): RedirectResponse
     {
-        abort_unless(auth()->check() && auth()->user()->canUploadTo($channel), 403);
+        $this->ensureCanManage($channel);
+
+        $name = $channel->name;
+
+        $channel->delete();
+
+        return redirect()
+            ->route('home')
+            ->with('status', "Channel {$name} deleted.");
+    }
+
+    private function ensureCanManage(Channel $channel): void
+    {
+        abort_unless(auth()->check() && auth()->user()->canManageChannel($channel), 403);
+    }
+
+    private function validateChannelPayload(Request $request, ?Channel $channel = null): array
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'slug' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $name = trim($validated['name']);
+        $slug = Str::slug(trim((string) ($validated['slug'] ?? '')) ?: $name);
+
+        if ($slug === '') {
+            throw ValidationException::withMessages([
+                'slug' => 'Enter a channel slug that can be converted into a URL-safe value.',
+            ]);
+        }
+
+        $slugTaken = Channel::query()
+            ->where('slug', $slug)
+            ->when($channel, fn ($query) => $query->where('id', '!=', $channel->getKey()))
+            ->exists();
+
+        if ($slugTaken) {
+            throw ValidationException::withMessages([
+                'slug' => 'This channel slug is already taken.',
+            ]);
+        }
+
+        return [
+            'name' => $name,
+            'slug' => $slug,
+        ];
     }
 }
