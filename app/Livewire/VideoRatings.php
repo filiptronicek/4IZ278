@@ -34,7 +34,7 @@ class VideoRatings extends Component
             'stars' => [
                 'required',
                 'numeric',
-                'min:1',
+                'min:0.5',
                 'max:5',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     $scaled = round((float) $value * 2, 5);
@@ -44,7 +44,7 @@ class VideoRatings extends Component
                     }
                 },
             ],
-            'comment' => ['nullable', 'string', 'max:2000'],
+            'comment' => ['nullable', 'string', 'max:2048'],
         ]);
 
         Rating::query()->updateOrCreate(

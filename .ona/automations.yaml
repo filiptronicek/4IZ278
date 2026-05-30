@@ -1,23 +1,117 @@
 tasks:
     frontend-assets:
-        name: Frontend Assets
-        description: Install npm dependencies and build same-origin frontend assets for Laravel.
+        name: App Setup
+        description: Install dependencies, prepare the app, wait for MariaDB, migrate, and build same-origin assets.
         command: |
-            if [ ! -d node_modules ]; then
-                npm install
+            if [ ! -f .env ]; then
+                cp .env.example .env
             fi
 
+            if [ ! -f vendor/autoload.php ]; then
+                composer install
+            fi
+
+            if [ ! -d node_modules ]; then
+                npm ci
+            fi
+
+            if ! grep -q '^APP_KEY=base64:' .env; then
+                php artisan key:generate --ansi
+            fi
+
+            echo "Waiting for MariaDB..."
+            until mysqladmin ping --socket=/run/mysqld/mysqld.sock --silent >/dev/null 2>&1; do
+                sleep 2
+            done
+
+            DB_DATABASE="${DB_DATABASE:-video_platform}"
+            DB_USERNAME="${DB_USERNAME:-video_platform}"
+            DB_PASSWORD="${DB_PASSWORD:-video_platform}"
+
+            sudo mysql --protocol=socket -uroot <<SQL
+            CREATE DATABASE IF NOT EXISTS \`${DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+            CREATE USER IF NOT EXISTS '${DB_USERNAME}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+            CREATE USER IF NOT EXISTS '${DB_USERNAME}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+            GRANT ALL PRIVILEGES ON \`${DB_DATABASE}\`.* TO '${DB_USERNAME}'@'localhost';
+            GRANT ALL PRIVILEGES ON \`${DB_DATABASE}\`.* TO '${DB_USERNAME}'@'127.0.0.1';
+            FLUSH PRIVILEGES;
+            SQL
+
+            php artisan migrate --force
             rm -f public/hot
             npm run build
         triggeredBy:
             - postDevcontainerStart
 
 services:
-    laravel-server:
-        name: Laravel Server
-        description: Run the Laravel development server on port 8000.
+    mariadb:
+        name: MariaDB
+        description: Run the development MariaDB server on port 3306 inside the devcontainer.
         commands:
             start: |
+                if [ -f .env ]; then
+                    set -a
+                    . ./.env
+                    set +a
+                else
+                    set -a
+                    . ./.env.example
+                    set +a
+                fi
+
+                DB_PORT="${DB_PORT:-3306}"
+                DB_DATA_DIR="$(pwd)/.data/mariadb"
+
+                sudo mkdir -p "$DB_DATA_DIR" /run/mysqld
+                sudo chown -R mysql:mysql "$DB_DATA_DIR" /run/mysqld
+
+                if [ ! -d "$DB_DATA_DIR/mysql" ]; then
+                    sudo mariadb-install-db --user=mysql --datadir="$DB_DATA_DIR" >/dev/null
+                fi
+
+                exec sudo mysqld_safe \
+                    --datadir="$DB_DATA_DIR" \
+                    --socket=/run/mysqld/mysqld.sock \
+                    --bind-address=127.0.0.1 \
+                    --port="${DB_PORT}" \
+                    --character-set-server=utf8mb4 \
+                    --collation-server=utf8mb4_unicode_ci
+            ready: |
+                mysqladmin ping --socket=/run/mysqld/mysqld.sock --silent >/dev/null 2>&1
+        triggeredBy:
+            - postDevcontainerStart
+
+    laravel-server:
+        name: Laravel Server
+        description: Run the Laravel development server on port 8000 against the local MariaDB service.
+        commands:
+            start: |
+                if [ ! -f .env ]; then
+                    cp .env.example .env
+                fi
+
+                if [ ! -f vendor/autoload.php ]; then
+                    composer install
+                fi
+
+                if [ ! -d node_modules ]; then
+                    npm ci
+                fi
+
+                if ! grep -q '^APP_KEY=base64:' .env; then
+                    php artisan key:generate --ansi
+                fi
+
+                echo "Waiting for MariaDB..."
+                until mysqladmin ping --socket=/run/mysqld/mysqld.sock --silent >/dev/null 2>&1; do
+                    sleep 2
+                done
+
+                php artisan migrate --force
+                rm -f public/hot
+                if [ ! -f public/build/manifest.json ]; then
+                    npm run build
+                fi
                 gitpod environment port open 8000 --name Laravel --protocol http >/dev/null 2>&1 || true
                 php artisan serve --host=0.0.0.0 --port=8000
             ready: |
@@ -31,7 +125,7 @@ services:
         commands:
             start: |
                 if [ ! -d node_modules ]; then
-                    npm install
+                    npm ci
                 fi
 
                 rm -f public/hot

@@ -5,9 +5,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        @php($hasViteAssets = file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+
         <title>@yield('title', 'Video Platform')</title>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if ($hasViteAssets)
+            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @endif
         @livewireStyles
     </head>
     <body class="min-h-screen text-slate-900 antialiased">
@@ -57,6 +61,12 @@
             </header>
 
             <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+                @if (! $hasViteAssets)
+                    <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                        Frontend assets are still building. Refresh in a moment.
+                    </div>
+                @endif
+
                 @if (session('status'))
                     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                         {{ session('status') }}

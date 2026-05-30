@@ -4,15 +4,14 @@ Laravel 11 + Livewire 3 project for a PHP/database course. The app lets users br
 
 ## Development
 
+After updating the devcontainer configuration, rebuild the devcontainer once so the MariaDB packages are present. Ona will then auto-start MariaDB and run the app setup task on startup.
+
 ```bash
-composer install
-npm install
-php artisan migrate:fresh --seed
 gitpod automations service start laravel-server
 gitpod automations service start vite
 ```
 
-The spec targets MariaDB 10.11+, but local development currently runs cleanly with SQLite while still using the same Laravel models, migrations, and feature tests.
+The devcontainer is now set up for MariaDB-backed development. The test suite stays pinned to in-memory SQLite so feature tests remain fast and do not depend on the MariaDB service.
 
 ## Progress
 
