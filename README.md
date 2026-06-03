@@ -15,7 +15,7 @@ The devcontainer is now set up for MariaDB-backed development. The test suite st
 
 ## Progress
 
-Estimated progress against the priority list in `SPEC.md`: about `61%` complete.
+Estimated progress against the priority list in `SPEC.md`: about `73%` complete.
 
 Scoring used for that estimate:
 - `Done` = 1.0
@@ -28,21 +28,20 @@ Scoring used for that estimate:
 | 1 | Database schema + migrations | Mostly done | Core tables for users, channels, memberships, videos, ratings, views, sessions, and WebAuthn credentials exist with relationships, uniqueness rules, and the important indexes/checks. | Exact MariaDB-native `UUID_V7()` defaults from the spec are not in place; UUIDv7 values are generated in Laravel instead. |
 | 2 | Seed data | Done | `DatabaseSeeder` creates realistic users, channels, memberships, videos, ratings, and view heartbeats. | Nothing major. |
 | 3 | Passkey auth | Done | Account creation, passkey registration, passkey login, logout, and a passkey management page are wired into the Laravel session guard. | Account recovery and multi-device polish are still open. |
-| 4 | Channel + video CRUD | Partial | Channel pages, upload permissions, video uploads, drafts, and published watch pages work. | Channel creation, edit/delete flows, and channel management routes are still missing. |
+| 4 | Channel + video CRUD | Done | Channel creation, edit/delete flows, channel pages, upload permissions, video uploads, drafts, published watch pages, and video edit/delete flows work. | Nothing major. |
 | 5 | Ratings | Mostly done | Users can create, update, and delete half-star ratings with optional comments through Livewire. | Rating broadcasts for real-time updates are still missing. |
 | 6 | Homepage with IMDB ranking | Done | Homepage query computes weighted ranking, shows vote counts, and paginates published videos. | Nothing major. |
 | 7 | View counting | Mostly done | The YouTube player sends heartbeat requests, the backend stores them, and view counts are deduplicated by `session_id`. | WebSocket push on unique-session updates is not implemented yet. |
 | 8 | Search | Mostly done | Search page exists, with FULLTEXT for MySQL/MariaDB and a fallback query for local SQLite. | No live search component; otherwise the core slice is there. |
 | 9 | WebSocket real-time updates | Not started | None yet. | Reverb/Echo setup, events, broadcasting config, and Livewire/Echo listeners. |
-| 10 | Channel member management | Not started | Channel membership data exists and is displayed. | Owner management UI, add/remove member actions, and role changes. |
+| 10 | Channel member management | Done | Channel owners can add existing users by email, change member roles, remove members, and the app prevents removing or demoting the last owner. | Nothing major. |
 | 11 | Admin panel | Not started | Admin role exists in the schema and seed data. | User, channel, video, and rating admin pages/actions are still missing. |
 
 ## Current Focus
 
-The strongest completed slices are the data model, seeding, homepage ranking, upload flow, ratings, search, and heartbeat-based view counting.
+The strongest completed slices are the data model, seeding, homepage ranking, channel and video CRUD, member management, upload flow, ratings, search, and heartbeat-based view counting.
 
 The next high-impact gaps are:
 - WebSocket updates
-- channel member management
 - admin tooling
-- broader CRUD around channel management
+- passkey recovery and multi-device polish

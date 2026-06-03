@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Channel;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ChannelController extends Controller
@@ -88,9 +90,101 @@ class ChannelController extends Controller
             ->with('status', "Channel {$name} deleted.");
     }
 
+    public function addMember(Request $request, Channel $channel): RedirectResponse
+    {
+        $this->ensureCanManage($channel);
+
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+            'role' => ['required', Rule::in(['owner', 'member'])],
+        ]);
+
+        $user = User::query()
+            ->where('email', $validated['email'])
+            ->firstOrFail();
+
+        if ($channel->members()->where('users.id', $user->getKey())->exists()) {
+            throw ValidationException::withMessages([
+                'email' => 'That user is already a member of this channel.',
+            ]);
+        }
+
+        $channel->members()->attach($user->id, [
+            'id' => (string) Str::uuid7(),
+            'role' => $validated['role'],
+            'created_at' => now(),
+        ]);
+
+        return redirect()
+            ->route('channel.edit', $channel)
+            ->with('status', "{$user->username} added to the channel.");
+    }
+
+    public function updateMember(Request $request, Channel $channel, User $user): RedirectResponse
+    {
+        $this->ensureCanManage($channel);
+        $this->ensureMemberBelongsToChannel($channel, $user);
+
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['owner', 'member'])],
+        ]);
+
+        if ($validated['role'] === 'member' && $this->isLastOwner($channel, $user)) {
+            throw ValidationException::withMessages([
+                'role' => 'A channel must have at least one owner.',
+            ]);
+        }
+
+        $channel->members()->updateExistingPivot($user->id, [
+            'role' => $validated['role'],
+        ]);
+
+        return redirect()
+            ->route('channel.edit', $channel)
+            ->with('status', "{$user->username}'s channel role updated.");
+    }
+
+    public function removeMember(Channel $channel, User $user): RedirectResponse
+    {
+        $this->ensureCanManage($channel);
+        $this->ensureMemberBelongsToChannel($channel, $user);
+
+        if ($this->isLastOwner($channel, $user)) {
+            throw ValidationException::withMessages([
+                'member' => 'A channel must have at least one owner.',
+            ]);
+        }
+
+        $channel->members()->detach($user->id);
+
+        return redirect()
+            ->route('channel.edit', $channel)
+            ->with('status', "{$user->username} removed from the channel.");
+    }
+
     private function ensureCanManage(Channel $channel): void
     {
         abort_unless(auth()->check() && auth()->user()->canManageChannel($channel), 403);
+    }
+
+    private function ensureMemberBelongsToChannel(Channel $channel, User $user): void
+    {
+        abort_unless($channel->members()->where('users.id', $user->getKey())->exists(), 404);
+    }
+
+    private function isLastOwner(Channel $channel, User $user): bool
+    {
+        $membership = $channel->members()
+            ->where('users.id', $user->getKey())
+            ->sole();
+
+        if ($membership->pivot->role !== 'owner') {
+            return false;
+        }
+
+        return $channel->members()
+            ->where('channel_user.role', 'owner')
+            ->count() === 1;
     }
 
     private function validateChannelPayload(Request $request, ?Channel $channel = null): array

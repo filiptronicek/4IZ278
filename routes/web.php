@@ -25,6 +25,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/channel/{channel}/edit', [ChannelController::class, 'edit'])->name('channel.edit');
     Route::put('/channel/{channel}', [ChannelController::class, 'update'])->name('channel.update');
     Route::delete('/channel/{channel}', [ChannelController::class, 'destroy'])->name('channel.destroy');
+    Route::post('/channel/{channel}/members', [ChannelController::class, 'addMember'])->name('channel.members.store');
+    Route::put('/channel/{channel}/members/{user}', [ChannelController::class, 'updateMember'])->name('channel.members.update');
+    Route::delete('/channel/{channel}/members/{user}', [ChannelController::class, 'removeMember'])->name('channel.members.destroy');
     Route::get('/settings/passkeys', [AuthController::class, 'manage'])->name('passkeys.manage');
     Route::get('/channel/{channel}/upload', [VideoController::class, 'create'])->name('channel.upload');
     Route::post('/channel/{channel}/upload', [VideoController::class, 'store'])->name('channel.store-video');

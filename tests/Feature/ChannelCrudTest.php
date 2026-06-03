@@ -116,4 +116,151 @@ class ChannelCrudTest extends TestCase
             ->get(route('channel.edit', $channel))
             ->assertForbidden();
     }
+
+    public function test_channel_owner_can_add_update_and_remove_members(): void
+    {
+        $owner = User::factory()->create([
+            'username' => 'member_manager',
+            'email' => 'member-manager@example.test',
+        ]);
+
+        $member = User::factory()->create([
+            'username' => 'future_member',
+            'email' => 'future-member@example.test',
+        ]);
+
+        $channel = Channel::query()->create([
+            'name' => 'Member Desk',
+            'slug' => 'member-desk',
+        ]);
+
+        $this->attachChannelMember($channel, $owner, 'owner');
+
+        $this->actingAs($owner)
+            ->post(route('channel.members.store', $channel), [
+                'email' => $member->email,
+                'role' => 'member',
+            ])
+            ->assertRedirect(route('channel.edit', $channel));
+
+        $this->assertDatabaseHas('channel_user', [
+            'channel_id' => $channel->id,
+            'user_id' => $member->id,
+            'role' => 'member',
+        ]);
+
+        $this->actingAs($owner)
+            ->put(route('channel.members.update', [$channel, $member]), [
+                'role' => 'owner',
+            ])
+            ->assertRedirect(route('channel.edit', $channel));
+
+        $this->assertDatabaseHas('channel_user', [
+            'channel_id' => $channel->id,
+            'user_id' => $member->id,
+            'role' => 'owner',
+        ]);
+
+        $this->actingAs($owner)
+            ->delete(route('channel.members.destroy', [$channel, $member]))
+            ->assertRedirect(route('channel.edit', $channel));
+
+        $this->assertDatabaseMissing('channel_user', [
+            'channel_id' => $channel->id,
+            'user_id' => $member->id,
+        ]);
+    }
+
+    public function test_channel_must_keep_at_least_one_owner(): void
+    {
+        $owner = User::factory()->create([
+            'username' => 'sole_owner',
+            'email' => 'sole-owner@example.test',
+        ]);
+
+        $channel = Channel::query()->create([
+            'name' => 'Owner Lock',
+            'slug' => 'owner-lock',
+        ]);
+
+        $this->attachChannelMember($channel, $owner, 'owner');
+
+        $this->actingAs($owner)
+            ->from(route('channel.edit', $channel))
+            ->put(route('channel.members.update', [$channel, $owner]), [
+                'role' => 'member',
+            ])
+            ->assertRedirect(route('channel.edit', $channel))
+            ->assertSessionHasErrors('role');
+
+        $this->assertDatabaseHas('channel_user', [
+            'channel_id' => $channel->id,
+            'user_id' => $owner->id,
+            'role' => 'owner',
+        ]);
+
+        $this->actingAs($owner)
+            ->from(route('channel.edit', $channel))
+            ->delete(route('channel.members.destroy', [$channel, $owner]))
+            ->assertRedirect(route('channel.edit', $channel))
+            ->assertSessionHasErrors('member');
+
+        $this->assertDatabaseHas('channel_user', [
+            'channel_id' => $channel->id,
+            'user_id' => $owner->id,
+            'role' => 'owner',
+        ]);
+    }
+
+    public function test_channel_member_cannot_manage_members(): void
+    {
+        $owner = User::factory()->create([
+            'username' => 'member_guard_owner',
+            'email' => 'member-guard-owner@example.test',
+        ]);
+
+        $member = User::factory()->create([
+            'username' => 'member_guard_member',
+            'email' => 'member-guard-member@example.test',
+        ]);
+
+        $target = User::factory()->create([
+            'username' => 'member_guard_target',
+            'email' => 'member-guard-target@example.test',
+        ]);
+
+        $channel = Channel::query()->create([
+            'name' => 'Member Guard',
+            'slug' => 'member-guard',
+        ]);
+
+        $this->attachChannelMember($channel, $owner, 'owner');
+        $this->attachChannelMember($channel, $member, 'member');
+
+        $this->actingAs($member)
+            ->post(route('channel.members.store', $channel), [
+                'email' => $target->email,
+                'role' => 'member',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($member)
+            ->put(route('channel.members.update', [$channel, $owner]), [
+                'role' => 'member',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($member)
+            ->delete(route('channel.members.destroy', [$channel, $owner]))
+            ->assertForbidden();
+    }
+
+    private function attachChannelMember(Channel $channel, User $user, string $role): void
+    {
+        $channel->members()->attach($user->id, [
+            'id' => (string) Str::uuid7(),
+            'role' => $role,
+            'created_at' => now(),
+        ]);
+    }
 }

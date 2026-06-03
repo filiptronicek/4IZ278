@@ -26,7 +26,8 @@
             "extensions": [
                 "laravel.vscode-laravel",
                 "shufo.vscode-blade-formatter",
-                "bradlc.vscode-tailwindcss"
+                "bradlc.vscode-tailwindcss",
+                "phpantom.phpantom"
             ]
         }
     }
