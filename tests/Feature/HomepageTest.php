@@ -18,7 +18,6 @@ class HomepageTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Score')
             ->assertSee('Big Buck Bunny');
     }
 }

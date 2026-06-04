@@ -164,9 +164,7 @@
                         log('passkey registration succeeded', response);
                         setFeedback(`Passkey "${response.name}" registered.`, 'success');
 
-                        window.setTimeout(() => {
-                            window.location.assign(hasExistingPasskeys ? window.location.href : homeUrl);
-                        }, 700);
+                        window.location.assign(hasExistingPasskeys ? window.location.href : homeUrl);
                     } catch (error) {
                         logError('passkey registration failed', error);
                         setFeedback(error?.message || 'Unable to register this passkey.');

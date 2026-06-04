@@ -7,12 +7,6 @@
         <div>
             <h1 class="text-3xl font-semibold text-slate-950">Videos</h1>
         </div>
-
-        <div class="flex flex-wrap gap-2">
-            <span class="chip">{{ $publishedVideoCount }} videos</span>
-            <span class="chip">{{ $ratingCount }} ratings</span>
-            <span class="chip">{{ number_format($globalAverage, 1) }} avg</span>
-        </div>
     </section>
 
     <section>
