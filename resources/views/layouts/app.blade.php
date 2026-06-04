@@ -18,13 +18,13 @@
     @if ($hasViteAssets)
         <script>
             window.Indiecent = @js([
-                'reverb' => [
-                    'key' => env('VITE_REVERB_APP_KEY', env('REVERB_APP_KEY')),
-                    'host' => env('VITE_REVERB_HOST'),
-                    'port' => env('VITE_REVERB_PORT'),
-                    'scheme' => env('VITE_REVERB_SCHEME'),
-                ],
-            ]);
+    'reverb' => [
+        'key' => env('VITE_REVERB_APP_KEY', env('REVERB_APP_KEY')),
+        'host' => env('VITE_REVERB_HOST'),
+        'port' => env('VITE_REVERB_PORT'),
+        'scheme' => env('VITE_REVERB_SCHEME'),
+    ],
+]);
         </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
@@ -53,7 +53,7 @@
 
                     @auth
                         <span class="chip">{{ auth()->user()->username }}</span>
-                        @if(auth()->user()->isUserSetUp())
+                        @if (auth()->user()->isUserSetUp())
                             @if (auth()->user()->isAdmin())
                                 <a href="{{ route('admin.channels') }}" class="btn-secondary">Admin</a>
                             @endif
