@@ -15,7 +15,7 @@ The devcontainer is now set up for MariaDB-backed development. The test suite st
 
 ## Progress
 
-Estimated progress against the priority list in `SPEC.md`: about `73%` complete.
+Estimated progress against the priority list in `SPEC.md`: about `77%` complete.
 
 Scoring used for that estimate:
 - `Done` = 1.0
@@ -35,13 +35,13 @@ Scoring used for that estimate:
 | 8 | Search | Mostly done | Search page exists, with FULLTEXT for MySQL/MariaDB and a fallback query for local SQLite. | No live search component; otherwise the core slice is there. |
 | 9 | WebSocket real-time updates | Not started | None yet. | Reverb/Echo setup, events, broadcasting config, and Livewire/Echo listeners. |
 | 10 | Channel member management | Done | Channel owners can add existing users by email, change member roles, remove members, and the app prevents removing or demoting the last owner. | Nothing major. |
-| 11 | Admin panel | Not started | Admin role exists in the schema and seed data. | User, channel, video, and rating admin pages/actions are still missing. |
+| 11 | Admin panel | Partial | Admins have searchable channel and user listings. Channel results link into the existing channel management interface, and admins can promote/demote other users. | Dedicated video and rating moderation pages/actions are still missing. |
 
 ## Current Focus
 
-The strongest completed slices are the data model, seeding, homepage ranking, channel and video CRUD, member management, upload flow, ratings, search, and heartbeat-based view counting.
+The strongest completed slices are the data model, seeding, homepage ranking, channel and video CRUD, member management, admin channel/user lists, upload flow, ratings, search, and heartbeat-based view counting.
 
 The next high-impact gaps are:
 - WebSocket updates
-- admin tooling
+- video and rating admin tooling
 - passkey recovery and multi-device polish

@@ -8,6 +8,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         mariadb-client \
         mariadb-server \
+        phpmyadmin \
         php8.3-cli \
         php8.3-bcmath \
         php8.3-curl \

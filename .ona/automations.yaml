@@ -135,3 +135,44 @@ services:
                 test -f public/build/manifest.json
         triggeredBy:
             - manual
+
+    phpmyadmin:
+        name: PHPMyAdmin
+        description: Run PHPMyAdmin on port 8081 for the local MariaDB database.
+        commands:
+            start: |
+                if [ -f .env ]; then
+                    set -a
+                    . ./.env
+                    set +a
+                else
+                    set -a
+                    . ./.env.example
+                    set +a
+                fi
+
+                DB_DATABASE="${DB_DATABASE:-video_platform}"
+                DB_USERNAME="${DB_USERNAME:-video_platform}"
+                DB_PASSWORD="${DB_PASSWORD:-video_platform}"
+
+                echo "Waiting for MariaDB..."
+                until mysqladmin ping --socket=/run/mysqld/mysqld.sock --silent >/dev/null 2>&1; do
+                    sleep 2
+                done
+
+                sudo mysql --protocol=socket -uroot <<SQL
+                CREATE DATABASE IF NOT EXISTS \`${DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+                CREATE USER IF NOT EXISTS '${DB_USERNAME}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+                CREATE USER IF NOT EXISTS '${DB_USERNAME}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+                GRANT ALL PRIVILEGES ON \`${DB_DATABASE}\`.* TO '${DB_USERNAME}'@'localhost';
+                GRANT ALL PRIVILEGES ON \`${DB_DATABASE}\`.* TO '${DB_USERNAME}'@'127.0.0.1';
+                FLUSH PRIVILEGES;
+                SQL
+
+                gitpod environment port open 8081 --name PHPMyAdmin --protocol http >/dev/null 2>&1 || true
+                echo "Log in with server 127.0.0.1, username ${DB_USERNAME}, password from DB_PASSWORD in .env."
+                exec php -S 0.0.0.0:8081 -t /usr/share/phpmyadmin
+            ready: |
+                curl -sf http://127.0.0.1:8081/ >/dev/null
+        triggeredBy:
+            - manual

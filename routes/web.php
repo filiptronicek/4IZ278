@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\ViewHeartbeatController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChannelController;
@@ -20,6 +21,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/admin/channels', [AdminController::class, 'channels'])->name('admin.channels');
+    Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::put('/admin/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::get('/channels/create', [ChannelController::class, 'create'])->name('channel.create');
     Route::post('/channels', [ChannelController::class, 'store'])->name('channel.store');
     Route::get('/channel/{channel}/edit', [ChannelController::class, 'edit'])->name('channel.edit');

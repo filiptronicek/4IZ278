@@ -2,6 +2,8 @@
 
 @section('title', $video->title)
 
+@php($sessionId = \Illuminate\Support\Str::uuid7()->toString())
+
 @section('content')
     <section class="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.7fr)]">
         <div class="space-y-6">
@@ -81,38 +83,19 @@
                 const youtubeId = @js($video->youtube_video_id);
                 const heartbeatUrl = @js(route('api.views.heartbeat'));
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                const sessionId = uuidv7();
+                const sessionId = @js($sessionId);
                 let player = null;
                 let heartbeatTimer = null;
                 let lastTimestamp = 0;
-
-                function uuidv7() {
-                    const bytes = new Uint8Array(16);
-                    crypto.getRandomValues(bytes);
-
-                    const now = BigInt(Date.now());
-                    bytes[0] = Number((now >> 40n) & 0xffn);
-                    bytes[1] = Number((now >> 32n) & 0xffn);
-                    bytes[2] = Number((now >> 24n) & 0xffn);
-                    bytes[3] = Number((now >> 16n) & 0xffn);
-                    bytes[4] = Number((now >> 8n) & 0xffn);
-                    bytes[5] = Number(now & 0xffn);
-                    bytes[6] = (bytes[6] & 0x0f) | 0x70;
-                    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-
-                    const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-
-                    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-                }
 
                 async function sendHeartbeat() {
                     if (!player || typeof player.getCurrentTime !== 'function') {
                         return;
                     }
 
-                    const currentTime = Number(player.getCurrentTime() || 0);
-                    const from = Number(lastTimestamp || 0);
-                    const to = Number(currentTime || 0);
+                    const currentTime = Number(player.getCurrentTime() ?? 0);
+                    const from = Number(lastTimestamp ?? 0);
+                    const to = Number(currentTime ?? 0);
 
                     lastTimestamp = currentTime;
 
