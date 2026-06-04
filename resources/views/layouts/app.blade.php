@@ -95,6 +95,7 @@
                         Add a passkey to continue using the app.
                         <a href="{{ route('passkeys.manage') }}" class="ml-2 font-medium underline">Open passkeys</a>
                     </div>
+                    @include('pages.auth.passkeys')
                 @else
                     @yield('content')
                 @endif
