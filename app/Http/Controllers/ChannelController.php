@@ -20,6 +20,10 @@ class ChannelController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if (! $request->user()->isUserSetUp()) {
+            abort(412);
+        }
+
         $channel = Channel::query()->create(
             $this->validateChannelPayload($request)
         );
