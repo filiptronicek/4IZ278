@@ -15,6 +15,16 @@
     @endif
 
     @if ($hasViteAssets)
+        <script>
+            window.Indiecent = @js([
+                'reverb' => [
+                    'key' => env('VITE_REVERB_APP_KEY', env('REVERB_APP_KEY')),
+                    'host' => env('VITE_REVERB_HOST'),
+                    'port' => env('VITE_REVERB_PORT'),
+                    'scheme' => env('VITE_REVERB_SCHEME'),
+                ],
+            ]);
+        </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
     @livewireStyles

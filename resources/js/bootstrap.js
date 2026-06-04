@@ -8,14 +8,20 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 window.Pusher = Pusher;
 
-const reverbKey = import.meta.env.VITE_REVERB_APP_KEY;
+const runtimeReverbConfig = window.Indiecent?.reverb || {};
+const reverbKey = runtimeReverbConfig.key || import.meta.env.VITE_REVERB_APP_KEY;
+const configuredHost = runtimeReverbConfig.host || import.meta.env.VITE_REVERB_HOST;
+const configuredScheme = runtimeReverbConfig.scheme || import.meta.env.VITE_REVERB_SCHEME;
 
 if (reverbKey) {
-    const configuredPort = Number(import.meta.env.VITE_REVERB_PORT || 8080);
-    const configuredHost = import.meta.env.VITE_REVERB_HOST || window.location.hostname;
+    const configuredPort = Number(runtimeReverbConfig.port || import.meta.env.VITE_REVERB_PORT || 8080);
     const localHosts = ['127.0.0.1', 'localhost'];
-    let wsHost = configuredHost;
-    let scheme = import.meta.env.VITE_REVERB_SCHEME || window.location.protocol.replace(':', '');
+    let scheme = configuredScheme || window.location.protocol.replace(':', '');
+    let wsHost = configuredHost || window.location.hostname;
+
+    if (!configuredHost && scheme === 'https' && !localHosts.includes(window.location.hostname)) {
+        wsHost = `ws.${window.location.hostname}`;
+    }
 
     if (localHosts.includes(wsHost) && window.location.hostname.includes('--')) {
         wsHost = window.location.hostname.replace(/^\d+--/, `${configuredPort}--`);
