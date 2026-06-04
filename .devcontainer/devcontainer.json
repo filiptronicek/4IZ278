@@ -5,6 +5,7 @@
         "dockerfile": "Dockerfile"
     },
     "features": {
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {},
         "ghcr.io/devcontainers/features/node:1": {
             "version": "20"
         }
@@ -35,7 +36,8 @@
                 "laravel.vscode-laravel",
                 "shufo.vscode-blade-formatter",
                 "bradlc.vscode-tailwindcss",
-                "phpantom.phpantom"
+                "phpantom.phpantom",
+                "ms-azuretools.vscode-docker"
             ]
         }
     }

@@ -1,0 +1,25 @@
+x-app-build: &app-build
+    build:
+      context: .
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-Indiecent}
+        VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-indiecent-key}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-}
+        VITE_REVERB_PORT: ${VITE_REVERB_PORT:-8081}
+        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-}
+
+services:
+  web:
+    <<: *app-build
+
+  app:
+    <<: *app-build
+
+  reverb:
+    <<: *app-build
+
+  queue:
+    <<: *app-build
+
+  migrate:
+    <<: *app-build

@@ -13,6 +13,10 @@ gitpod automations service start vite
 
 The devcontainer is now set up for MariaDB-backed development. The test suite stays pinned to in-memory SQLite so feature tests remain fast and do not depend on the MariaDB service.
 
+## Deployment
+
+Production Docker Compose deployment instructions for TrueNAS SCALE are in [docs/truenas-scale-deployment.md](docs/truenas-scale-deployment.md).
+
 ## Progress
 
 Estimated progress against the priority list in `SPEC.md`: about `87%` complete.
