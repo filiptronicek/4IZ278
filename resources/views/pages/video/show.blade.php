@@ -87,6 +87,38 @@
                 let player = null;
                 let heartbeatTimer = null;
                 let lastTimestamp = 0;
+                let subscribedToRealtime = false;
+
+                function dispatchRatingUpdate(event) {
+                    window.Livewire?.dispatch('video-rating-updated', {
+                        videoId: event.videoId,
+                    });
+                }
+
+                function dispatchViewUpdate(event) {
+                    window.Livewire?.dispatch('video-view-count-updated', {
+                        videoId: event.videoId,
+                        viewCount: event.viewCount,
+                    });
+                }
+
+                function subscribeToRealtimeUpdates() {
+                    if (subscribedToRealtime || !window.Echo || !window.Livewire) {
+                        return;
+                    }
+
+                    subscribedToRealtime = true;
+
+                    window.Echo
+                        .channel(`videos.${videoId}`)
+                        .listen('.ratings.updated', dispatchRatingUpdate)
+                        .listen('.views.updated', dispatchViewUpdate);
+                }
+
+                subscribeToRealtimeUpdates();
+                window.addEventListener('echo:ready', subscribeToRealtimeUpdates, { once: true });
+                window.setTimeout(subscribeToRealtimeUpdates, 250);
+                window.setTimeout(subscribeToRealtimeUpdates, 1000);
 
                 async function sendHeartbeat() {
                     if (!player || typeof player.getCurrentTime !== 'function') {
@@ -103,7 +135,7 @@
                         return;
                     }
 
-                    await fetch(heartbeatUrl, {
+                    const response = await fetch(heartbeatUrl, {
                         method: 'POST',
                         credentials: 'same-origin',
                         headers: {
@@ -118,6 +150,19 @@
                             timestamp_to: Number(to.toFixed(1)),
                         }),
                     }).catch(() => {});
+
+                    if (!response?.ok) {
+                        return;
+                    }
+
+                    const data = await response.json().catch(() => null);
+
+                    if (data?.unique_session) {
+                        dispatchViewUpdate({
+                            videoId,
+                            viewCount: data.view_count,
+                        });
+                    }
                 }
 
                 function startHeartbeat() {

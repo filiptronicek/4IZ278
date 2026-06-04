@@ -2,8 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Events\RatingUpdated;
 use App\Models\Rating;
 use App\Models\Video;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class VideoRatings extends Component
@@ -60,6 +62,8 @@ class VideoRatings extends Component
 
         $this->loadExistingRating();
         $this->feedback = 'Your rating was saved.';
+
+        RatingUpdated::dispatch($this->video->id);
     }
 
     public function delete(): void
@@ -76,6 +80,18 @@ class VideoRatings extends Component
         $this->stars = null;
         $this->comment = '';
         $this->feedback = 'Your rating was removed.';
+
+        RatingUpdated::dispatch($this->video->id);
+    }
+
+    #[On('video-rating-updated')]
+    public function refreshRatings(string $videoId): void
+    {
+        if ($videoId !== $this->video->id) {
+            return;
+        }
+
+        $this->video->refresh();
     }
 
     public function getAverageRatingProperty(): float

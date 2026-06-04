@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\ViewCountUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Video;
 use App\Models\View as VideoView;
@@ -42,8 +43,14 @@ class ViewHeartbeatController extends Controller
             'timestamp_to' => $validated['timestamp_to'],
         ]);
 
+        $viewCount = $video->views()->distinct('session_id')->count('session_id');
+
+        if ($isUniqueSession) {
+            ViewCountUpdated::dispatch($video->id, $viewCount);
+        }
+
         return response()->json([
-            'view_count' => $video->views()->distinct('session_id')->count('session_id'),
+            'view_count' => $viewCount,
             'unique_session' => $isUniqueSession,
         ]);
     }

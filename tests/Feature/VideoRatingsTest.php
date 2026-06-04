@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Events\RatingUpdated;
 use App\Livewire\VideoRatings;
 use App\Models\User;
 use App\Models\Video;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -26,6 +28,7 @@ class VideoRatingsTest extends TestCase
         $video = Video::query()->published()->firstOrFail();
 
         $this->actingAs($user);
+        Event::fake([RatingUpdated::class]);
 
         Livewire::test(VideoRatings::class, ['video' => $video])
             ->set('stars', 4.5)
@@ -39,6 +42,8 @@ class VideoRatingsTest extends TestCase
             'comment' => 'Helpful breakdown and clear thumbnail choice.',
         ]);
 
+        Event::assertDispatched(RatingUpdated::class, fn (RatingUpdated $event): bool => $event->videoId === $video->id);
+
         Livewire::test(VideoRatings::class, ['video' => $video])
             ->call('delete')
             ->assertSet('feedback', 'Your rating was removed.');
@@ -47,5 +52,7 @@ class VideoRatingsTest extends TestCase
             'video_id' => $video->id,
             'user_id' => $user->id,
         ]);
+
+        Event::assertDispatched(RatingUpdated::class, 2);
     }
 }

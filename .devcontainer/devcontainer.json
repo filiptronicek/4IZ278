@@ -10,7 +10,7 @@
         }
     },
     "remoteUser": "vscode",
-    "forwardPorts": [8000, 3306, 8081],
+    "forwardPorts": [8000, 3306, 8080, 8081],
     "portsAttributes": {
         "8000": {
             "label": "Laravel",
@@ -18,6 +18,10 @@
         },
         "3306": {
             "label": "MariaDB",
+            "onAutoForward": "ignore"
+        },
+        "8080": {
+            "label": "Reverb",
             "onAutoForward": "ignore"
         },
         "8081": {
