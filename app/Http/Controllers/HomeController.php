@@ -33,11 +33,12 @@ class HomeController extends Controller
             ->selectRaw('COALESCE(view_agg.view_count, 0) AS view_count')
             ->selectRaw(
                 'CASE
-                    WHEN COALESCE(rating_agg.vote_count, 0) + ? = 0 THEN 0
+                    WHEN COALESCE(rating_agg.vote_count, 0) = 0 THEN 0
                     ELSE ((COALESCE(rating_agg.vote_count, 0) * COALESCE(rating_agg.avg_rating, 0)) + (? * ?)) / (COALESCE(rating_agg.vote_count, 0) + ?)
                 END AS weighted_rating',
-                [$minimumVotes, $minimumVotes, $globalAverage, $minimumVotes]
+                [$minimumVotes, $globalAverage, $minimumVotes]
             )
+            ->orderByDesc('vote_count')
             ->orderByDesc('weighted_rating')
             ->orderByDesc('videos.published_at')
             ->paginate(12);
