@@ -16,11 +16,8 @@ class VideoController extends Controller
         $user = auth()->user();
         $canEdit = $user?->canEditVideo($video) ?? false;
 
-        if (! $video->isPublished()) {
-            abort_unless(
-                $user && ($user->isAdmin() || $user->id === $video->user_id || $user->canUploadTo($video->channel)),
-                404
-            );
+        if (!$video->isPublished()) {
+            abort_unless($user && ($user->isAdmin() || $user->id === $video->user_id || $user->canUploadTo($video->channel)), 404);
         }
 
         return view('pages.video.show', [
@@ -92,12 +89,12 @@ class VideoController extends Controller
 
     private function ensureCanUpload(Channel $channel): void
     {
-        abort_unless(auth()->check() && auth()->user()->canUploadTo($channel), 403);
+        abort_unless(auth()->check() && auth()->user()->canUploadTo($channel) && auth()->user()->isUserSetUp(), 403);
     }
 
     private function ensureCanEdit(Video $video): void
     {
-        abort_unless(auth()->check() && auth()->user()->canEditVideo($video), 403);
+        abort_unless(auth()->check() && auth()->user()->canEditVideo($video) && auth()->user()->isUserSetUp(), 403);
     }
 
     private function fillVideoFromRequest(Video $video, Request $request): void
@@ -109,7 +106,7 @@ class VideoController extends Controller
                 'required',
                 'url',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    if (! Youtube::isValidUrl((string) $value)) {
+                    if (!Youtube::isValidUrl((string) $value)) {
                         $fail('Enter a valid YouTube watch, short, or share URL.');
                     }
                 },
@@ -125,8 +122,8 @@ class VideoController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'youtube_url' => $validated['youtube_url'],
-            'thumbnail_url' => ($validated['thumbnail_url'] ?? null) ?: ($youtubeId ? Youtube::thumbnailUrl($youtubeId) : null),
-            'published_at' => $shouldPublish ? ($video->published_at ?? now()) : null,
+            'thumbnail_url' => $validated['thumbnail_url'] ?? null ?: ($youtubeId ? Youtube::thumbnailUrl($youtubeId) : null),
+            'published_at' => $shouldPublish ? $video->published_at ?? now() : null,
         ]);
     }
 }
