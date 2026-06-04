@@ -53,10 +53,12 @@
 
                     @auth
                         <span class="chip">{{ auth()->user()->username }}</span>
-                        @if (auth()->user()->isAdmin())
-                            <a href="{{ route('admin.channels') }}" class="btn-secondary">Admin</a>
+                        @if(auth()->user()->isUserSetUp())
+                            @if (auth()->user()->isAdmin())
+                                <a href="{{ route('admin.channels') }}" class="btn-secondary">Admin</a>
+                            @endif
+                            <a href="{{ route('channel.create') }}" class="btn-secondary">New Channel</a>
                         @endif
-                        <a href="{{ route('channel.create') }}" class="btn-secondary">New Channel</a>
                         <a href="{{ route('passkeys.manage') }}"
                             class="{{ auth()->user()->hasPasskeysEnabled() ? 'btn-secondary' : 'btn-primary' }}">
                             {{ auth()->user()->hasPasskeysEnabled() ? 'Passkeys' : 'Add Passkey' }}
@@ -64,10 +66,10 @@
 
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="btn-secondary">Logout</button>
+                            <button type="submit" class="btn-secondary">Log out</button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn-secondary">Login</a>
+                        <a href="{{ route('login') }}" class="btn-secondary">Log in</a>
                         <a href="{{ route('register') }}" class="btn-primary">Register</a>
                     @endauth
                 </nav>
@@ -90,13 +92,17 @@
             @auth
                 @if (!auth()->user()->hasPasskeysEnabled())
                     <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                        Add a passkey.
+                        Add a passkey to continue using the app.
                         <a href="{{ route('passkeys.manage') }}" class="ml-2 font-medium underline">Open passkeys</a>
                     </div>
+                @else
+                    @yield('content')
                 @endif
             @endauth
 
-            @yield('content')
+            @guest
+                @yield('content')
+            @endguest
         </main>
     </div>
 

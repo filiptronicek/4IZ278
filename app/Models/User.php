@@ -19,24 +19,23 @@ class User extends Authenticatable implements PasskeyUser
     use Notifiable;
     use PasskeyAuthenticatable;
 
-    protected $fillable = [
-        'username',
-        'email',
-        'role',
-    ];
+    protected $fillable = ["username", "email", "role"];
 
     protected function casts(): array
     {
         return [
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
+            "created_at" => "datetime",
+            "updated_at" => "datetime",
         ];
     }
 
     public function channels(): BelongsToMany
     {
-        return $this->belongsToMany(Channel::class)
-            ->withPivot(['id', 'role', 'created_at']);
+        return $this->belongsToMany(Channel::class)->withPivot([
+            "id",
+            "role",
+            "created_at",
+        ]);
     }
 
     public function videos(): HasMany
@@ -56,7 +55,12 @@ class User extends Authenticatable implements PasskeyUser
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === "admin";
+    }
+
+    public function isUserSetUp(): bool
+    {
+        return $this->passkeys()->exists();
     }
 
     public function canUploadTo(Channel $channel): bool
@@ -66,8 +70,8 @@ class User extends Authenticatable implements PasskeyUser
         }
 
         return $this->channels()
-            ->where('channels.id', $channel->getKey())
-            ->whereIn('channel_user.role', ['owner', 'member'])
+            ->where("channels.id", $channel->getKey())
+            ->whereIn("channel_user.role", ["owner", "member"])
             ->exists();
     }
 
@@ -78,8 +82,8 @@ class User extends Authenticatable implements PasskeyUser
         }
 
         return $this->channels()
-            ->where('channels.id', $channel->getKey())
-            ->where('channel_user.role', 'owner')
+            ->where("channels.id", $channel->getKey())
+            ->where("channel_user.role", "owner")
             ->exists();
     }
 
@@ -99,7 +103,8 @@ class User extends Authenticatable implements PasskeyUser
     protected function gravatarUrl(): Attribute
     {
         return Attribute::get(
-            fn (): string => 'https://gravatar.com/avatar/'.md5(strtolower(trim($this->email)))
+            fn(): string => "https://gravatar.com/avatar/" .
+                md5(strtolower(trim($this->email))),
         );
     }
 
