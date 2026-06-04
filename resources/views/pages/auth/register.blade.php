@@ -17,7 +17,7 @@
                     name="username"
                     type="text"
                     value="{{ old('username') }}"
-                    maxlength="50"
+                    maxlength="32"
                     autocomplete="username"
                     class="field"
                     required
