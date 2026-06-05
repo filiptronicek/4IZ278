@@ -42,14 +42,6 @@
                                 </label>
                             @endforeach
                         </fieldset>
-                        {{-- <label class="cursor-pointer">
-                            <input type="range" wire:model.live="stars" min="1" max="5" step="0.5"
-                                value="{{ $value }}" class="peer sr-only" />
-                            <span
-                                class="{{ (float) $stars === (float) $value ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300' }} inline-flex rounded-full border px-3 py-1.5 text-sm font-medium transition hover:border-slate-900 hover:text-slate-900">
-                                {{ number_format($value, fmod((float) $value, 1.0) === 0.0 ? 0 : 1) }} ★
-                            </span>
-                        </label> --}}
                     </div>
                     @error('stars')
                         <p class="mt-3 text-sm text-rose-700">{{ $message }}</p>
@@ -98,6 +90,12 @@
 
                 @if ($rating->comment)
                     <p class="mt-3 text-sm leading-6 text-slate-700">{{ $rating->comment }}</p>
+                @endif
+
+                @if ($this->canDeleteRating($rating))
+                    <button type="button" wire:click="deleteRating('{{ $rating->id }}')" class="btn-secondary mt-3">
+                        Delete Rating
+                    </button>
                 @endif
             </article>
         @empty

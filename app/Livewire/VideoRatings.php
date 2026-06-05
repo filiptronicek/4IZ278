@@ -72,16 +72,49 @@ class VideoRatings extends Component
             return;
         }
 
-        Rating::query()
+        $rating = Rating::query()
             ->where('video_id', $this->video->id)
             ->where('user_id', auth()->id())
-            ->delete();
+            ->first();
 
-        $this->stars = null;
-        $this->comment = '';
-        $this->feedback = 'Your rating was removed.';
+        if (! $rating) {
+            return;
+        }
+
+        $this->deleteRating($rating->id);
+    }
+
+    public function deleteRating(string $ratingId): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 403);
+
+        $rating = Rating::query()
+            ->where('video_id', $this->video->id)
+            ->findOrFail($ratingId);
+
+        abort_unless($rating->user_id === $user->id || $user->isAdmin(), 403);
+
+        $deletedOwnRating = $rating->user_id === $user->id;
+        $rating->delete();
+
+        if ($deletedOwnRating) {
+            $this->stars = null;
+            $this->comment = '';
+            $this->feedback = 'Your rating was removed.';
+        } else {
+            $this->feedback = 'Rating was removed.';
+        }
 
         RatingUpdated::dispatch($this->video->id);
+    }
+
+    public function canDeleteRating(Rating $rating): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && ($rating->user_id === $user->id || $user->isAdmin());
     }
 
     #[On('video-rating-updated')]
