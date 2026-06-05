@@ -38,7 +38,7 @@
             @endisset
 
             @isset($video->view_count)
-                <span class="metric">{{ $video->view_count }} views</span>
+                <span class="metric">{{ $video->view_count }} view{{ $video->view_count === 1 ? '' : 's' }}</span>
             @endisset
         </div>
     </div>
