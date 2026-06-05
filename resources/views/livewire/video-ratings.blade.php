@@ -7,7 +7,7 @@
         <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3" aria-live="polite">
             <p class="text-xs text-slate-500">Average</p>
             <p class="mt-1 text-2xl font-semibold text-slate-950">{{ number_format($this->averageRating, 1) }}</p>
-            <p class="text-sm text-slate-500">{{ $this->voteCount }} ratings</p>
+            <p class="text-sm text-slate-500">{{ $this->voteCount }} rating{{ $this->voteCount === 1 ? '' : 's' }}</p>
         </div>
     </div>
 
