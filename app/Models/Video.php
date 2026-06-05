@@ -40,6 +40,7 @@ class Video extends Model
         return $this->belongsTo(Channel::class);
     }
 
+    // User who added the video to the channel; empty when that user is deleted.
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

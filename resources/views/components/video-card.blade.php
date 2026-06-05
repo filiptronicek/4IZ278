@@ -41,16 +41,5 @@
                 <span class="metric">{{ $video->view_count }} views</span>
             @endisset
         </div>
-
-        <div class="flex items-center gap-3 border-t border-slate-200 pt-3">
-            <img
-                src="{{ $video->uploader->gravatar_url }}"
-                alt=""
-                class="h-9 w-9 rounded-full border border-slate-200 object-cover"
-            >
-            <div>
-                <p class="text-sm font-medium text-slate-950">{{ $video->uploader->username }}</p>
-            </div>
-        </div>
     </div>
 </article>

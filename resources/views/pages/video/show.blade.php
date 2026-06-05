@@ -10,7 +10,7 @@
             <div class="panel px-6 py-6">
                 <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ route('channel.show', $video->channel) }}" class="chip">{{ $video->channel->name }}</a>
-                    @if (! $video->isPublished())
+                    @if (!$video->isPublished())
                         <span class="chip">Draft</span>
                     @endif
                 </div>
@@ -19,13 +19,8 @@
                     <div>
                         <h1 class="text-3xl font-semibold text-slate-950">{{ $video->title }}</h1>
                         <div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-slate-600">
-                            <div class="flex items-center gap-3">
-                                <img src="{{ $video->uploader->gravatar_url }}" alt="" class="h-9 w-9 rounded-full border border-slate-200">
-                                <p class="font-medium text-slate-950">{{ $video->uploader->username }}</p>
-                            </div>
-
                             @if ($video->published_at)
-                                <span>{{ $video->published_at->format('M j, Y') }}</span>
+                                <span>Published {{ $video->published_at->format('M j, Y') }}</span>
                             @endif
                         </div>
                     </div>
@@ -39,7 +34,8 @@
 
                 @if ($video->youtube_video_id)
                     <div class="mt-4">
-                        <a href="{{ $video->youtube_url }}" target="_blank" rel="noreferrer" class="btn-secondary">Open on YouTube</a>
+                        <a href="{{ $video->youtube_url }}" target="_blank" rel="noreferrer" class="btn-secondary">Open on
+                            YouTube</a>
                     </div>
                 @endif
             </div>
@@ -116,7 +112,9 @@
                 }
 
                 subscribeToRealtimeUpdates();
-                window.addEventListener('echo:ready', subscribeToRealtimeUpdates, { once: true });
+                window.addEventListener('echo:ready', subscribeToRealtimeUpdates, {
+                    once: true
+                });
                 window.setTimeout(subscribeToRealtimeUpdates, 250);
                 window.setTimeout(subscribeToRealtimeUpdates, 1000);
 

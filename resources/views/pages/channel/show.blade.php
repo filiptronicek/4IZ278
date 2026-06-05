@@ -8,7 +8,9 @@
             <h1 class="text-3xl font-semibold text-slate-950">{{ $channel->name }}</h1>
             <div class="mt-2 flex flex-wrap gap-2">
                 <span class="chip">{{ $channel->slug }}</span>
-                <span class="chip">{{ $channel->members->count() }} members</span>
+                @if ($canViewDetails)
+                    <span class="chip">{{ $channel->members->count() }} members</span>
+                @endif
                 @if ($canManage)
                     <span class="chip">Owner</span>
                 @endif
@@ -26,14 +28,16 @@
         </div>
     </section>
 
-    <section class="mb-6 panel px-5 py-5">
-        <p class="text-sm font-medium text-slate-900">Members</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-            @foreach ($channel->members as $member)
-                <span class="chip">{{ $member->username }} · {{ $member->pivot->role }}</span>
-            @endforeach
-        </div>
-    </section>
+    @if ($canViewDetails)
+        <section class="mb-6 panel px-5 py-5">
+            <p class="text-sm font-medium text-slate-900">Members</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                @foreach ($channel->members as $member)
+                    <span class="chip">{{ $member->username }} · {{ $member->pivot->role }}</span>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <section>
         <div class="mb-4 flex items-center justify-between">

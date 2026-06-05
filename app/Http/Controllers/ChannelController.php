@@ -43,6 +43,7 @@ class ChannelController extends Controller
     {
         $canUpload = auth()->check() && auth()->user()->canUploadTo($channel);
         $canManage = auth()->check() && auth()->user()->canManageChannel($channel);
+        $isMember = auth()->check() && $channel->members()->where('users.id', auth()->id())->exists();
 
         $videos = $channel->videos()
             ->with('uploader')
@@ -56,6 +57,7 @@ class ChannelController extends Controller
             'videos' => $videos,
             'canUpload' => $canUpload,
             'canManage' => $canManage,
+            'canViewDetails' => $isMember || (auth()->check() && auth()->user()->isAdmin()),
         ]);
     }
 

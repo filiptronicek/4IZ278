@@ -143,4 +143,34 @@ class VideoCrudTest extends TestCase
             ->get(route('video.edit', $video))
             ->assertForbidden();
     }
+
+    public function test_deleting_uploader_preserves_video_for_audit(): void
+    {
+        $member = User::factory()->create([
+            'username' => 'deleted_uploader',
+            'email' => 'deleted-uploader@example.test',
+        ]);
+
+        $channel = Channel::query()->create([
+            'name' => 'Audit Channel',
+            'slug' => 'audit-channel',
+        ]);
+
+        $video = Video::query()->create([
+            'channel_id' => $channel->id,
+            'user_id' => $member->id,
+            'title' => 'Preserved Video',
+            'description' => 'Uploader may be deleted.',
+            'youtube_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+            'thumbnail_url' => null,
+            'published_at' => now(),
+        ]);
+
+        $member->delete();
+
+        $this->assertDatabaseHas('videos', [
+            'id' => $video->id,
+            'user_id' => null,
+        ]);
+    }
 }
