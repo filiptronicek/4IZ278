@@ -19,6 +19,7 @@ class VideoCrudTest extends TestCase
             'username' => 'video_member',
             'email' => 'video-member@example.test',
         ]);
+        $this->markUserSetUp($member);
 
         $channel = Channel::query()->create([
             'name' => 'Video Lab',
@@ -64,6 +65,7 @@ class VideoCrudTest extends TestCase
             'username' => 'video_owner',
             'email' => 'video-owner@example.test',
         ]);
+        $this->markUserSetUp($owner);
 
         $member = User::factory()->create([
             'username' => 'video_member_two',

@@ -18,6 +18,7 @@ class ChannelCrudTest extends TestCase
             'username' => 'channel_creator',
             'email' => 'channel-creator@example.test',
         ]);
+        $this->markUserSetUp($user);
 
         $response = $this->actingAs($user)->post(route('channel.store'), [
             'name' => 'Studio Session',

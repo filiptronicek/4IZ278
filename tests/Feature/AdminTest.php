@@ -32,6 +32,7 @@ class AdminTest extends TestCase
         $admin = User::factory()->create([
             'role' => 'admin',
         ]);
+        $this->markUserSetUp($admin);
 
         $match = Channel::query()->create([
             'name' => 'Searchable Studio',
@@ -64,6 +65,7 @@ class AdminTest extends TestCase
             'email' => 'admin@example.test',
             'role' => 'admin',
         ]);
+        $this->markUserSetUp($admin);
 
         $user = User::factory()->create([
             'username' => 'target_user',

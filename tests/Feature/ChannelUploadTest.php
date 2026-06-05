@@ -18,6 +18,7 @@ class ChannelUploadTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $user = User::query()->where('username', 'miles')->firstOrFail();
+        $this->markUserSetUp($user);
         $channel = Channel::query()->where('slug', 'open-cinema-club')->firstOrFail();
 
         $response = $this->actingAs($user)->post(route('channel.store-video', $channel), [
